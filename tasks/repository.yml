@@ -1,56 +1,52 @@
 ---
-# Setup installation repositories
-# Standard repository for Debian / Ubuntu (http://www.rabbitmq.com/install-debian.html)
-
-- name: add launchpad ppa repository key
-  apt_key:
-    keyserver: keyserver.ubuntu.com
-    id: F77F1EDA57EBB1CC
-    state: present
-
-- name: add PackageCloud repository key
-  apt_key:
-    url: https://packagecloud.io/rabbitmq/rabbitmq-server/gpgkey
-    state: present
-
-- name: install lsb_release
-  apt:
-    name: lsb-release
-    state: present
-
-- name: get distribution code name
-  shell: $(which lsb_release) -cs
-  register: distribution_code_name
+# Team RabbitMQ's apt repositories for Erlang and RabbitMQ
+# (https://www.rabbitmq.com/docs/install-debian), signed with keyrings
+# because apt-key is gone from Ubuntu 26.04.
 
 - name: Set rabbitmq_distribution variable
-  set_fact:
-    rabbitmq_distribution: "{{ distribution_code_name.stdout }}"
+  ansible.builtin.set_fact:
+    rabbitmq_distribution: "{{ rabbitmq_distribution | default(ansible_distribution_release) }}"
 
-- name: Fail if distribution is not specified
-  fail:
-    msg: "Debian or Ubuntu Distribution not specified"
-  when: rabbitmq_distribution is not defined
-
-- name: remove bintray erlang apt repository
-  apt_repository:
-    repo: "deb {{rabbitmq_old_erlang_deb_url}} {{rabbitmq_distribution}} {{rabbitmq_old_erlang_component_version}}"
-    update_cache: no
+- name: Remove the retired Erlang and RabbitMQ apt repositories
+  ansible.builtin.apt_repository:
+    repo: "{{ item }}"
+    update_cache: false
     state: absent
+  loop:
+    - "deb {{ rabbitmq_old_erlang_deb_url }} {{ rabbitmq_distribution }} {{ rabbitmq_old_erlang_component_version }}"
+    - "deb {{ rabbitmq_old_rabbitmq_deb_url }} {{ rabbitmq_distribution }} main"
+    - "deb {{ rabbitmq_launchpad_erlang_deb_url }} {{ rabbitmq_distribution }} main"
+    - "deb {{ rabbitmq_packagecloud_deb_url }} {{ rabbitmq_distribution }} main"
 
-- name: remove bintray rabbitmq server apt repository
-  apt_repository:
-    repo: "deb {{rabbitmq_old_rabbitmq_deb_url}} {{rabbitmq_distribution}} {{rabbitmq_version}}"
-    update_cache: no
-    state: absent
+- name: Create the apt keyrings directory
+  ansible.builtin.file:
+    path: "{{ rabbitmq_apt_keyring_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
-- name: add erlang apt repository
-  apt_repository:
-    repo: "deb {{rabbitmq_new_erlang_deb_url}} {{rabbitmq_distribution}} {{rabbitmq_erlang_component_version}}"
-    update_cache: yes
+- name: Download the Team RabbitMQ signing key
+  ansible.builtin.get_url:
+    url: "{{ rabbitmq_apt_key_url }}"
+    dest: "{{ rabbitmq_apt_keyring }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the Erlang and RabbitMQ apt repositories
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch={{ rabbitmq_apt_arch }} signed-by={{ rabbitmq_apt_keyring }}]
+      {{ rabbitmq_apt_base_url }}/{{ item }}/ubuntu/{{ rabbitmq_distribution }} {{ rabbitmq_distribution }} main
+    filename: "{{ item }}"
+    update_cache: false
     state: present
+  loop:
+    - rabbitmq-erlang
+    - rabbitmq-server
 
-- name: add rabbitmq server apt repository
-  apt_repository:
-    repo: "deb {{rabbitmq_new_rabbitmq_deb_url}} {{rabbitmq_distribution}} {{rabbitmq_version}}"
-    update_cache: yes
-    state: present
+- name: Update the apt cache
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
