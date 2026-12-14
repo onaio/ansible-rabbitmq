@@ -35,7 +35,6 @@
 - name: Enable the plugins is installed
   rabbitmq_plugin:
     names: "{{ item }}"
-    prefix: /usr/lib/rabbitmq
     state: enabled
     new_only: yes
     broker_state: online
