@@ -33,7 +33,7 @@
     prefix: /usr/lib/rabbitmq
     state: enabled
     new_only: yes
-    broker_state: "{{ (rabbitmq_create_cluster) | ternary('online','offline') }}"
+    broker_state: online
   with_items: "{{ rabbitmq_plugins }}"
   notify:
     restart rabbitmq-server
