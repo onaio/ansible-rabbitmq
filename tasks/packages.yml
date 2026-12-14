@@ -1,4 +1,9 @@
 ---
+- name: Install the Python library the community.rabbitmq modules need
+  ansible.builtin.apt:
+    name: python3-requests
+    state: present
+
 - name: Install the Erlang packages RabbitMQ needs
   ansible.builtin.apt:
     name: "{{ rabbitmq_required_erlang_packages | map('regex_replace', '$', '=' ~ rabbitmq_erlang_version) | list }}"
