@@ -1,28 +1,24 @@
 ---
-- name: Install apt https package
-  apt:
-    name:
-      - apt-transport-https
-    update_cache: true
+- name: Install the Python library the community.rabbitmq modules need
+  ansible.builtin.apt:
+    name: python3-requests
     state: present
 
-- name: Install erlang required packages
-  apt:
-    name: "{{ item }}={{ rabbitmq_erlang_version }}"
-    update_cache: true
+- name: Install the Erlang packages RabbitMQ needs
+  ansible.builtin.apt:
+    name: "{{ rabbitmq_required_erlang_packages | map('regex_replace', '$', '=' ~ rabbitmq_erlang_version) | list }}"
     state: present
-  with_items: "{{ rabbitmq_required_erlang_packages }}"
 
-- name: Install RabbitMq Server
-  apt:
+- name: Install RabbitMQ Server
+  ansible.builtin.apt:
     name: "rabbitmq-server={{ rabbitmq_server_version }}"
     state: present
 
-- name: customize logrotate rules
-  template:
+- name: Customize logrotate rules
+  ansible.builtin.template:
     src: etc/logrotate.d/rabbitmq-server.j2
     dest: /etc/logrotate.d/rabbitmq-server
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
   tags: ['rabbitmq', 'rabbitmq-logrotate']

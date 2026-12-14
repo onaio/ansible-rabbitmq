@@ -3,6 +3,7 @@
 - name: Get full node name
   shell: echo "$(rabbitmqctl eval "node().")" | sed  "s/'//g"
   register: node_name
+  changed_when: false
 
 - set_fact:
     rabbitmq_node_name={{ node_name.stdout }}
@@ -40,17 +41,17 @@
     src: rabbitmqadmin
     dest: /usr/local/bin
     mode: 0755
-  when: "{{ rabbitmq_instant_queues }}"
+  when: rabbitmq_instant_queues | bool
 
 - name: Ensure requared queues are present
   shell: rabbitmqadmin --username={{ item.0.user }} --password={{ item.0.password }} --vhost={{ item.0.vhost_name }} declare queue name={{ item.1 }} durable={{ item.0.durable }}
   with_subelements:
     - "{{ rabbitmq_vhosts_queues }}"
     - queues
-  when: rabbitmq_instant_queues
+  when: rabbitmq_instant_queues | bool
 
 - name: Make a shovle for for queues
   shell: rabbitmqctl set_parameter shovel {{ item.shovel_name }} '{{ item.shovel_json }}'
   with_items:
     - "{{ rabbitmq_shovels }}"
-  when: rabbitmq_instant_shovels
+  when: rabbitmq_instant_shovels | bool

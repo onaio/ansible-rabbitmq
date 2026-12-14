@@ -16,8 +16,9 @@
 
 - name: skip fail if the node is already a member of the cluster
   fail: msg="join_cluster failed but node is not already a member"
-  when: ("'already_member' not in join_cluster_output.stderr") and
-        (join_cluster_output.rc != 0)
+  when:
+    - join_cluster_output.rc != 0
+    - "'already_member' not in join_cluster_output.stderr"
 
 - name: start rabbitmq app
   shell: rabbitmqctl start_app

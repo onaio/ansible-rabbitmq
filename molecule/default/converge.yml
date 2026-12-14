@@ -1,0 +1,16 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    rabbitmq_vhosts:
+      - molecule
+    rabbitmq_users:
+      - user: molecule
+        password: molecule
+        vhost: molecule
+        tags: administrator
+  tasks:
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"

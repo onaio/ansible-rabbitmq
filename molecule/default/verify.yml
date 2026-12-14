@@ -1,0 +1,41 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Read the RabbitMQ version
+      ansible.builtin.command: rabbitmqctl version
+      register: rabbitmq_running_version
+      changed_when: false
+
+    - name: Check the node is running
+      ansible.builtin.command: rabbitmq-diagnostics -q check_running
+      changed_when: false
+
+    - name: List the users
+      ansible.builtin.command: rabbitmqctl -q --formatter json list_users
+      register: rabbitmq_user_list
+      changed_when: false
+
+    - name: List the enabled plugins
+      ansible.builtin.command: rabbitmq-plugins -q list --enabled --minimal
+      register: rabbitmq_enabled_plugins
+      changed_when: false
+
+    - name: Read the apt source of the Erlang runtime
+      ansible.builtin.command: apt-cache policy erlang-base
+      register: rabbitmq_erlang_policy
+      changed_when: false
+
+    - name: Assert 4.4.1 runs from Team RabbitMQ's repository with the configured users and plugins
+      vars:
+        rabbitmq_user_names: "{{ rabbitmq_user_list.stdout | from_json | map(attribute='user') | list }}"
+        # The installed (***) Erlang 28 version, then its sources, up to Team RabbitMQ's repository.
+        rabbitmq_erlang_installed_from_team_repo: '\*\*\* 1:28\.[^\n]*\n(?:[ \t]+\d+ [^\n]*\n)*?[ \t]+\d+ \S*deb1\.rabbitmq\.com/rabbitmq-erlang'
+      ansible.builtin.assert:
+        that:
+          - rabbitmq_running_version.stdout | trim == '4.4.1'
+          - "'molecule' in rabbitmq_user_names"
+          - "'guest' not in rabbitmq_user_names"
+          - "'rabbitmq_management' in rabbitmq_enabled_plugins.stdout_lines"
+          - rabbitmq_erlang_policy.stdout is search(rabbitmq_erlang_installed_from_team_repo)

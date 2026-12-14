@@ -27,13 +27,13 @@
     dest: /usr/lib/rabbitmq/sbin
     state: link
 
-- name: Enable the plugins is installed
-  rabbitmq_plugin:
-    names: "{{ item }}"
-    prefix: /usr/lib/rabbitmq
-    state: enabled
-    new_only: yes
-    broker_state: "{{ (rabbitmq_create_cluster) | ternary('online','offline') }}"
-  with_items: "{{ rabbitmq_plugins }}"
+# RabbitMQ reads this file at startup; the rabbitmq_plugin module misreads 4.x's plugin list.
+- name: Enable the plugins
+  ansible.builtin.copy:
+    dest: /etc/rabbitmq/enabled_plugins
+    content: "[{{ rabbitmq_plugins | join(',') }}].\n"
+    owner: rabbitmq
+    group: rabbitmq
+    mode: "0644"
   notify:
     restart rabbitmq-server

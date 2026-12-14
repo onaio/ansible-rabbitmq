@@ -54,13 +54,19 @@ rabbitmq_shovels:
 
 rabbitmq_old_erlang_deb_url: https://dl.bintray.com/rabbitmq-erlang/debian
 rabbitmq_old_rabbitmq_deb_url: https://dl.bintray.com/rabbitmq/debian
-rabbitmq_new_erlang_deb_url: http://ppa.launchpad.net/rabbitmq/rabbitmq-erlang/ubuntu
-rabbitmq_new_rabbitmq_deb_url: https://packagecloud.io/rabbitmq/rabbitmq-server/ubuntu/
 rabbitmq_old_erlang_component_version: erlang-23.x
-rabbitmq_erlang_component_version: main #latest
-rabbitmq_version: main #latest
-rabbitmq_server_version: 3.8.11-1
-rabbitmq_erlang_version: 1:23.*
+rabbitmq_launchpad_erlang_deb_url: http://ppa.launchpad.net/rabbitmq/rabbitmq-erlang/ubuntu
+rabbitmq_packagecloud_deb_url: https://packagecloud.io/rabbitmq/rabbitmq-server/ubuntu/
+
+rabbitmq_apt_base_url: https://deb1.rabbitmq.com
+rabbitmq_apt_key_url: https://keys.openpgp.org/vks/v1/by-fingerprint/0A9AF2115F4687BD29803A206B73A36E6026DFCA
+rabbitmq_apt_keyring_dir: /etc/apt/keyrings
+rabbitmq_apt_keyring: "{{ rabbitmq_apt_keyring_dir }}/com.rabbitmq.team.asc"
+rabbitmq_apt_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+
+# Versions as apt shows them. RabbitMQ 4.4 needs Erlang 27 to 29.
+rabbitmq_server_version: 4.4.1-1
+rabbitmq_erlang_version: "1:28.*"
 rabbitmq_required_erlang_packages:
   - erlang-base
   - erlang-asn1
