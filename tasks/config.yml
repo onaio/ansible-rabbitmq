@@ -27,17 +27,13 @@
     dest: /usr/lib/rabbitmq/sbin
     state: link
 
-- name: Start RabbitMQ so the plugin task can query the running broker
-  ansible.builtin.service:
-    name: rabbitmq-server
-    state: started
-
-- name: Enable the plugins is installed
-  rabbitmq_plugin:
-    names: "{{ item }}"
-    state: enabled
-    new_only: yes
-    broker_state: online
-  with_items: "{{ rabbitmq_plugins }}"
+# RabbitMQ reads this file at startup; the rabbitmq_plugin module misreads 4.x's plugin list.
+- name: Enable the plugins
+  ansible.builtin.copy:
+    dest: /etc/rabbitmq/enabled_plugins
+    content: "[{{ rabbitmq_plugins | join(',') }}].\n"
+    owner: rabbitmq
+    group: rabbitmq
+    mode: "0644"
   notify:
     restart rabbitmq-server
