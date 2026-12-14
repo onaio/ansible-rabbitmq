@@ -36,5 +36,5 @@
           - "'molecule' in rabbitmq_user_names"
           - "'guest' not in rabbitmq_user_names"
           - "'rabbitmq_management' in rabbitmq_enabled_plugins.stdout_lines"
-          - rabbitmq_erlang_policy.stdout is search('Installed: 1:28\\.')
+          - "rabbitmq_erlang_policy.stdout is search('Installed: 1:28\\.')"
           - rabbitmq_erlang_policy.stdout is search('deb1\\.rabbitmq\\.com/rabbitmq-erlang')
