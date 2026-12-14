@@ -1,5 +1,7 @@
 ---
 galaxy_info:
+  namespace: onaio
+  role_name: rabbitmq
   author: Alexey Medvedchikov
   description: An ansible role for RabbitMQ cluster
   company: 2GIS, LLC
