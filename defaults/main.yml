@@ -7,6 +7,7 @@ rabbitmq_create_cluster: no
 rabbitmq_cluster_master: localhost
 rabbitmq_vhosts: []
 rabbitmq_use_longname: 'false'
+rabbitmq_nodename: ""
 
 rabbitmq_logrotate_period: weekly
 rabbitmq_logrotate_amount: 20
