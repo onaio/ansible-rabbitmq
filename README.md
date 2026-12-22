@@ -63,6 +63,11 @@ them are as follows.
        # Use FQDN
        rabbitmq_use_longname: 'true'
 
+	# Node name. If empty, the node name is rabbit@<short hostname>. Set a
+	# fixed name, for example rabbit@localhost, to keep the users and vhosts
+	# when the hostname changes, such as on a server launched from an image.
+	rabbitmq_nodename: ""
+
 Examples
 --------
 

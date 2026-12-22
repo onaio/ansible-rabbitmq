@@ -18,6 +18,7 @@
 - name: Ensure the vhosts is present
   rabbitmq_vhost:
     name: "{{ item }}"
+    node: "{{ rabbitmq_node_name }}"
     state: present
   with_items: "{{ rabbitmq_vhosts }}"
 

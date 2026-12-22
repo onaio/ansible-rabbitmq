@@ -11,6 +11,25 @@
   notify:
     restart rabbitmq-server
 
+- name: Check if the env file will change
+  ansible.builtin.template:
+    src: etc/rabbitmq/rabbitmq-env.conf.j2
+    dest: /etc/rabbitmq/rabbitmq-env.conf
+    owner: root
+    group: root
+    mode: 0644
+  check_mode: true
+  register: rabbitmq_env_conf_check
+
+# A change to the env file can change the node name. The stop command reads the
+# node name from this file, so stop the node before the change. service.yml
+# starts the node again before rabbitmq.yml adds the users.
+- name: Stop RabbitMQ before the env file changes
+  ansible.builtin.service:
+    name: rabbitmq-server
+    state: stopped
+  when: rabbitmq_env_conf_check is changed
+
 - name: default settings for RabbitMQ AMQP server
   template:
     src: etc/rabbitmq/rabbitmq-env.conf.j2
