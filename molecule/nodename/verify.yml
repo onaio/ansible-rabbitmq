@@ -1,0 +1,49 @@
+---
+# A server launched from an image boots with a new hostname.
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop RabbitMQ as an image build does
+      ansible.builtin.service:
+        name: rabbitmq-server
+        state: stopped
+
+    - name: Give the host a new hostname
+      ansible.builtin.command: hostname relaunched
+      changed_when: true
+
+    - name: Resolve the new hostname
+      ansible.builtin.shell: echo '127.0.1.1 relaunched' >> /etc/hosts
+      changed_when: true
+
+    - name: Start RabbitMQ under the new hostname
+      ansible.builtin.service:
+        name: rabbitmq-server
+        state: started
+
+    - name: Read the hostname
+      ansible.builtin.command: hostname
+      register: rabbitmq_hostname
+      changed_when: false
+
+    - name: Read the node name
+      ansible.builtin.command: rabbitmqctl eval 'node().'
+      register: rabbitmq_node
+      changed_when: false
+
+    - name: List the users
+      ansible.builtin.command: rabbitmqctl -q --formatter json list_users
+      register: rabbitmq_user_list
+      changed_when: false
+
+    - name: Assert the node keeps its name and its users
+      vars:
+        rabbitmq_user_names: "{{ rabbitmq_user_list.stdout | from_json | map(attribute='user') | list }}"
+      ansible.builtin.assert:
+        that:
+          - rabbitmq_hostname.stdout == 'relaunched'
+          - rabbitmq_node.stdout | trim | replace("'", "") == 'rabbit@localhost'
+          - "'molecule' in rabbitmq_user_names"
+          - "'guest' not in rabbitmq_user_names"
+        fail_msg: "node {{ rabbitmq_node.stdout }}, users {{ rabbitmq_user_names }}"

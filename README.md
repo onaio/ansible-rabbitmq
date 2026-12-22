@@ -10,6 +10,14 @@ Clustering requires proper short hostname resolution on every node in cluster.
 Use some /etc/hosts setup role for this. All other requirements are listed in
 metadata file.
 
+The role installs Erlang and RabbitMQ from Team RabbitMQ's apt repositories
+(`rabbitmq_apt_base_url`) on Ubuntu 22.04, 24.04 and 26.04. Set
+`rabbitmq_server_version` and `rabbitmq_erlang_version` as apt shows them
+(for example `4.4.1-1` and `1:28.*`); the RabbitMQ release notes list the
+Erlang versions each release supports. An upgrade across minor series must go
+one series at a time with all feature flags enabled, so it is simpler to build
+a new node and move the clients to it.
+
 Role Variables
 --------------
 
@@ -54,6 +62,11 @@ them are as follows.
 
        # Use FQDN
        rabbitmq_use_longname: 'true'
+
+	# Node name. If empty, the node name is rabbit@<short hostname>. Set a
+	# fixed name, for example rabbit@localhost, to keep the users and vhosts
+	# when the hostname changes, such as on a server launched from an image.
+	rabbitmq_nodename: ""
 
 Examples
 --------

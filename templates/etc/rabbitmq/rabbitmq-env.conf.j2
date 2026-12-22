@@ -2,3 +2,6 @@
 # Comment lines start with a hash character.
 # This is a /bin/sh script file - use ordinary envt var syntax
 RABBITMQ_USE_LONGNAME={{ rabbitmq_use_longname }}
+{% if rabbitmq_nodename %}
+NODENAME={{ rabbitmq_nodename }}
+{% endif %}
