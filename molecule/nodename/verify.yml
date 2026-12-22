@@ -43,6 +43,7 @@
       ansible.builtin.assert:
         that:
           - rabbitmq_hostname.stdout == 'relaunched'
-          - rabbitmq_node.stdout == "'rabbit@localhost'"
+          - rabbitmq_node.stdout | trim | replace("'", "") == 'rabbit@localhost'
           - "'molecule' in rabbitmq_user_names"
           - "'guest' not in rabbitmq_user_names"
+        fail_msg: "node {{ rabbitmq_node.stdout }}, users {{ rabbitmq_user_names }}"
